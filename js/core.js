@@ -147,7 +147,7 @@ const DEFAULT_TUNING = {
     worldWidth: 520, // Horizontal world span used to fit the isometric viewport.
     worldHeight: 440, // Vertical world span used to fit the isometric viewport.
     mobileZoom: 1.7, // Extra zoom for compact canvases up to 820 CSS pixels wide.
-    speedZoomOut: 0.65, // Extra world span at maximum reference speed.
+    speedZoomOut: 0.78, // Extra world span at maximum reference speed.
     lengthZoomOut: 0.3, // Extra world span with the longest consist (progression.maxCars).
     lengthZoomRate: 0.6, // Per-second easing rate toward the length zoom after coupling.
     leadDistance: 45, // Camera lead along the track in meters when stopped.

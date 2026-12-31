@@ -46,6 +46,37 @@ test('high-density phone keeps a painted scene and working controls through rota
   await expect(page.locator('#gameError')).toHaveCount(0);
 });
 
+for (const viewport of [{ width: 430, height: 932 }, { width: 932, height: 430 }]) {
+  test(`camera zoom responds to touch driving at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.addInitScript(() => { window.requestAnimationFrame = () => 0; });
+    await page.goto('/?seed=alpine&renderer=canvas');
+    const readScale = () => createRenderFrameContext(canvas.clientWidth, canvas.clientHeight).view.scale;
+    const stoppedScale = await page.evaluate(readScale);
+    const power = page.locator('#accelerateButton');
+    const brake = page.locator('#brakeButton');
+    const touch = { pointerId: 1, pointerType: 'touch' };
+
+    await power.dispatchEvent('pointerdown', touch);
+    const speed = await page.evaluate(() => {
+      for (let frame = 0; frame < 300 && state.speed < 12; frame++) update(0.05);
+      return state.speed;
+    });
+    expect(speed).toBeGreaterThanOrEqual(12);
+    expect(await page.evaluate(readScale)).toBeLessThan(stoppedScale * 0.82);
+
+    await power.dispatchEvent('pointerup', touch);
+    await brake.dispatchEvent('pointerdown', touch);
+    const stoppedSpeed = await page.evaluate(() => {
+      for (let frame = 0; frame < 400 && state.speed > 0; frame++) update(0.05);
+      return state.speed;
+    });
+    await brake.dispatchEvent('pointerup', touch);
+    expect(stoppedSpeed).toBe(0);
+    expect(await page.evaluate(readScale)).toBeCloseTo(stoppedScale, 5);
+  });
+}
+
 test('release URLs avoid cached scripts from before the terrain migration', async ({ page }) => {
   const staleRequests = [];
   await page.route('**/js/*.js', async request => {

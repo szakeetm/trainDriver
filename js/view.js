@@ -10,9 +10,11 @@ function worldToScreen(point, camera, scale, width, anchorY, output = {}) {
 // Fixed isometric axes: world x/y are horizontal; elevation is vertical.
 function getViewMetrics(width, height, trainPose = evaluateRoute(state.distance)) {
   const speedFactor = clamp(state.speed / MAX_LINE_SPEED, 0, 1);
+  // Give the camera more zoom range at the speeds used around curves and signals.
+  const speedZoomFactor = speedFactor * (2 - speedFactor);
   const scale = Math.min(width / TUNING.camera.worldWidth, height / TUNING.camera.worldHeight)
     * (width <= 820 ? TUNING.camera.mobileZoom : 1)
-    / (1 + speedFactor * TUNING.camera.speedZoomOut)
+    / (1 + speedZoomFactor * TUNING.camera.speedZoomOut)
     / (1 + (state.cameraLengthZoom ?? 0) * TUNING.camera.lengthZoomOut);
   const leadDistance = TUNING.camera.leadDistance + speedFactor * TUNING.camera.leadDistanceBySpeed;
   const camera = {
