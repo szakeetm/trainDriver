@@ -1,6 +1,31 @@
 # Train Driver
 
-A static browser-based train driving game built with plain HTML, CSS, Canvas 2D, and JavaScript.
+A browser-based train driving game with procedurally generated routes. Manage
+power and braking through hills, observe signal and curve limits, and stop at
+stations. You start with a 100 m train and pick up two cars at each intermediate
+station, up to 10 cars on the final leg.
+
+[Play it on GitHub Pages](https://szakeetm.github.io/trainDriver/)
+
+The isometric camera pulls back as you accelerate to show more of the track
+ahead, then moves closer as you slow down. It also eases farther back as cars
+are added to the train.
+
+## Screenshots
+
+*Desktop at 75 km/h with four cars and a curve ahead.*
+
+![Desktop gameplay with a four-car train rounding a curve in the hills](screens/isometric.png)
+
+*Phone in portrait orientation with the route preview and touch controls.*
+
+![Portrait mobile gameplay with a two-car train at 74 km/h, route preview, and Brake and Accelerate buttons](screens/isometric-mobile.png)
+
+*Braking for Signal Hill with the stop assist visible.*
+
+![Desktop gameplay showing the Signal Hill platform and the stop-assist distance meter](screens/isometric-station.png)
+
+## Rendering
 
 The app renders terrain with **WebGL 2**, retaining Canvas 2D
 for trains, scenery, and labels. It automatically falls back to Canvas terrain
@@ -22,16 +47,10 @@ The parity pass restores shadows, outlines, rounded markers/glow, and
 warning colors, and fixes curved stop-zone filling. See
 [the parity report](docs/threejs-parity.md) for validation and remaining differences.
 
-You drive a 100 m consist across a procedurally generated route with stations, signals, curves, speed limits, isometric hills, elevated track, biome-driven scenery, and derailment penalties for major mistakes.
-
-[Play it on GitHub Pages](https://szakeetm.github.io/trainDriver/)
-
-![Train Driver screenshot](screens/isometric.png)
-
 ## Tech Stack
 
 - Plain `index.html`, `styles.css`, and browser-loaded scripts in `js/`
-- Isometric Canvas terrain and train geometry; no WebGL required
+- WebGL 2 terrain with a Canvas 2D fallback
 - No build step, package manager setup, or backend
 
 ## Entry Points
@@ -90,7 +109,8 @@ retains the historical review of the removed 3D renderer.
 ## Testing
 
 Playwright covers route wins, isometric projection, elevation, terrain lifecycle,
-offline loading, and desktop/mobile layouts.
+offline loading, and touch controls and speed-based zoom in portrait and
+landscape layouts.
 
 Install the test dependencies:
 
@@ -113,6 +133,7 @@ python -m http.server 4173
 Then run one of these in a second terminal:
 
 - `npx playwright test tests/isometric-terrain.spec.js tests/grade-physics.spec.js tests/rendering-optimizations.spec.js`: focused rendering regressions
+- `npx playwright test tests/ios-safari.spec.js` covers phone layouts, touch controls, and camera zoom during acceleration and braking
 - `npm run test:win`: fast headless win test
 - `npm run test:win:watch`: headed visible autoplay demo
 - `npm run test:win:headed`: headed watch mode using the reusable win spec
